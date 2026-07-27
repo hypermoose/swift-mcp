@@ -645,16 +645,22 @@ public struct ToolMacro: MemberMacro, ExtensionMacro {
 
         let schemaLiteral = schemaEntries.joined(separator: ",\n                    ")
 
+        // `.title(_:)` populates both the top-level `Tool.title` and
+        // `annotations.title`. Top-level is the canonical location from protocol
+        // revision 2025-06-18 (Tool inherits it from BaseMetadata); the
+        // annotations copy is kept for clients that only read the older field.
         return """
         \(raw: accessPrefix)static var toolDefinition: MCP.Tool {
-            MCP.Tool(
+            let builtAnnotations = AnnotationOption.buildAnnotations(from: annotations)
+            return MCP.Tool(
                 name: name,
+                title: builtAnnotations.title,
                 description: description,
                 inputSchema: .object([
                     \(raw: schemaLiteral)
                 ]),
                 outputSchema: outputSchema(for: Output.self),
-                annotations: AnnotationOption.buildAnnotations(from: annotations)
+                annotations: builtAnnotations
             )
         }
         """
