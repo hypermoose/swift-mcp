@@ -404,6 +404,41 @@ public struct ToolMacro: MemberMacro, ExtensionMacro {
                 ))
             }
         }
+
+        if annotations.contains("readOnly"), annotations.contains("nonDestructive") {
+            if let syntax {
+                context.diagnose(Diagnostic(
+                    node: Syntax(syntax),
+                    message: ToolMacroDiagnostic.warning(
+                        "'.nonDestructive' is redundant when '.readOnly' is specified (readOnly implies nonDestructive)"
+                    )
+                ))
+            }
+        }
+
+        // Warn about contradictions. These resolve by array order, which is not
+        // something to leave implicit.
+        if annotations.contains("readOnly"), annotations.contains("destructive") {
+            if let syntax {
+                context.diagnose(Diagnostic(
+                    node: Syntax(syntax),
+                    message: ToolMacroDiagnostic.warning(
+                        "'.destructive' contradicts '.readOnly'; remove one (a read-only tool cannot be destructive)"
+                    )
+                ))
+            }
+        }
+
+        if annotations.contains("destructive"), annotations.contains("nonDestructive") {
+            if let syntax {
+                context.diagnose(Diagnostic(
+                    node: Syntax(syntax),
+                    message: ToolMacroDiagnostic.warning(
+                        "'.destructive' and '.nonDestructive' contradict each other; the last one listed wins"
+                    )
+                ))
+            }
+        }
     }
 
     private static func extractParameterInfo(
