@@ -278,6 +278,21 @@ struct MCPServerBroadcastTests {
         await pair2.client.disconnect()
     }
 
+    @Test("Session is released after disconnect")
+    func sessionReleasedOnDisconnect() async throws {
+        let mcpServer = MCPServer(name: "test-server", version: "1.0.0")
+        let (_, serverTransport) = await InMemoryTransport.createConnectedPair()
+
+        var session: Server? = await mcpServer.createSession()
+        weak let weakSession = session
+
+        try await session?.start(transport: serverTransport)
+        await session?.stop()
+        session = nil
+
+        #expect(weakSession == nil, "Disconnected session should be deallocated")
+    }
+
     // MARK: - Concurrent Broadcast
 
     @Test("Concurrent tool registration and session creation")

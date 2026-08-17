@@ -207,7 +207,8 @@ public actor MCPServer {
         await setUpSessionHandlers(session)
 
         // Auto-remove session when its transport disconnects
-        await session.setOnDisconnect { [weak self] in
+        await session.setOnDisconnect { [weak self, weak session] in
+            guard let session else { return }
             await self?.removeSession(session)
         }
 
